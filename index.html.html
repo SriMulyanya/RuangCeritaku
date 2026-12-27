@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuangCeritaku — Koleksi Novel & Naskah Episodik</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Nunito"', 'sans-serif'],
+                        display: ['"Nunito"', '"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Lora"', 'serif'],
+                    },
+                    colors: {
+                        tealcalm: {
+                            DEFAULT: '#5b99b3',
+                            dark: '#4a859e',
+                            deep: '#3d7289',
+                            soft: '#eaf4f8',
+                        },
+                        cream: {
+                            bg: '#fcfaf5',
+                            pill: '#f0ece1',
+                            border: '#ebe5d8',
+                        }
+                    },
+                    boxShadow: {
+                        hero: '0 18px 36px -12px rgba(74, 133, 158, 0.30)',
+                        soft: '0 6px 20px -4px rgba(30, 41, 59, 0.05)',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        html, body {
+            background-color: #fcfaf5;
+            color: #1e293b;
+            overflow-x: clip;
+        }
+        body.reader-open {
+            overflow: hidden !important;
+        }
+        body.reader-open #app-shell {
+            visibility: hidden;
+        }
+        .view-page { display: none; }
+        .view-page.active { display: block; }
+
+        #reader-modal {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2147483647;
+            overflow-y: auto;
+            isolation: isolate;
+        }
+        #reader-modal.is-closed { display: none !important; }
+        #reader-modal.is-open { display: block !important; }
+        #reader-modal.reader-white { background-color: #ffffff !important; color: #1e293b !important; }
+        #reader-modal.reader-cream { background-color: #fcfaf5 !important; color: #362c24 !important; }
+        #reader-modal.reader-brown { background-color: #4a3525 !important; color: #f5ebe0 !important; }
+        #reader-modal.reader-night { background-color: #162229 !important; color: #e4eef2 !important; }
+
+        #reader-body p {
+            text-align: left;
+            line-height: 1.9;
+            margin-bottom: 1.15em;
+        }
+        #reader-body .story-subtitle {
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            margin-top: 0.5rem;
+            margin-bottom: 0.85rem;
+        }
+        #reader-body .story-subhead {
+            text-align: center;
+            font-weight: 800;
+            font-size: 1.12em;
+            margin-top: 1.65rem;
+            margin-bottom: 0.9rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- SHELL APLIKASI UTAMA -->
+    <div id="app-shell" class="min-h-screen flex flex-col">
+        <!-- HEADER PUBLIK -->
+        <header id="main-header" class="sticky top-0 z-30 bg-[#fcfaf5]/95 backdrop-blur border-b border-cream-border">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex flex-col items-start gap-2.5 min-w-0">
+                    <button type="button" id="cat-logo-btn" class="flex items-center gap-3 text-left select-none">
+                        <span class="w-12 h-12 rounded-2xl bg-tealcalm text-white flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-cat"></i>
+                        </span>
+                        <span class="min-w-0">
+                            <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 block leading-tight">
+                                Ruang<span class="text-tealcalm">Ceritaku</span>
+                            </span>
+                            <span class="text-xs text-slate-500 block">Koleksi Novel &amp; Naskah Episodik</span>
+                        </span>
+                    </button>
+
+                    <div id="auth-guest-bar" class="flex items-center gap-2">
+                        <button type="button" data-auth="login" class="px-4 py-1.5 rounded-full border border-tealcalm text-tealcalm text-xs font-bold hover:bg-tealcalm-soft">Log in</button>
+                        <button type="button" data-auth="signup" class="px-4 py-1.5 rounded-full bg-tealcalm text-white text-xs font-bold hover:bg-tealcalm-dark">Sign up</button>
+                    </div>
+
+                    <div id="auth-member-bar" class="hidden items-center gap-2 bg-tealcalm-soft px-3.5 py-1.5 rounded-full border border-tealcalm/20">
+                        <span id="auth-member-avatar-wrap" class="flex items-center"></span>
+                        <span id="auth-member-label" class="text-xs font-extrabold text-tealcalm-deep">Halo, Pembaca</span>
+                        <button type="button" id="open-account-btn" class="text-[11px] font-extrabold text-tealcalm-deep underline">Kelola</button>
+                        <button type="button" id="logout-btn" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 underline">Keluar</button>
+                    </div>
+                </div>
+
+                <nav class="bg-cream-pill p-1.5 rounded-full border border-cream-border flex flex-wrap items-center gap-1">
+                    <button type="button" data-page="beranda" class="nav-btn px-4 py-2 rounded-full bg-tealcalm text-white text-xs sm:text-sm font-bold">Beranda</button>
+                    <button type="button" data-page="episode" class="nav-btn px-4 py-2 rounded-full text-slate-700 text-xs sm:text-sm font-bold hover:text-tealcalm-deep">Daftar Episode</button>
+                    <button type="button" data-page="karakter" class="nav-btn px-4 py-2 rounded-full text-slate-700 text-xs sm:text-sm font-bold hover:text-tealcalm-deep">Karakter &amp; Kredit</button>
+                    <button type="button" data-page="saran" class="nav-btn px-4 py-2 rounded-full text-slate-700 text-xs sm:text-sm font-bold hover:text-tealcalm-deep">Saran</button>
+                    <button type="button" data-page="penulis" id="nav-penulis-btn" class="hidden nav-btn px-4 py-2 rounded-full bg-tealcalm-soft text-tealcalm-deep border border-tealcalm/30 text-xs sm:text-sm font-extrabold">Beranda Penulis</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+
+            <!-- HALAMAN: BERANDA -->
+            <section id="page-beranda" class="view-page active space-y-7">
+                <div class="rounded-[32px] bg-gradient-to-br from-[#5b99b3] via-[#4d8ba6] to-[#3a748e] text-white p-6 sm:p-10 shadow-hero">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                        <div class="md:col-span-8 space-y-4 min-w-0">
+                            <span id="hero-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#fcfaf5] text-slate-800 text-xs font-extrabold">EPISODE UNGGULAN</span>
+                            <h1 id="hero-title" class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">KATAK</h1>
+                            <p id="hero-desc" class="text-sky-50 text-sm sm:text-base"></p>
+                            <div class="flex flex-wrap items-center gap-3 pt-1">
+                                <button type="button" id="hero-read-btn" class="px-6 py-3 rounded-full bg-[#fcfaf5] text-tealcalm-deep font-extrabold text-sm">Pratinjau &amp; Baca</button>
+                                <button type="button" data-page="episode" class="nav-btn px-5 py-3 rounded-full bg-white/15 text-white font-bold text-sm hover:bg-white/25">Katalog &rarr;</button>
+                            </div>
+                            <div class="flex items-center justify-between pt-2">
+                                <div id="hero-dots" class="flex items-center gap-2"></div>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" id="hero-prev" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fa-solid fa-chevron-left text-xs"></i></button>
+                                    <button type="button" id="hero-next" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><i class="fa-solid fa-chevron-right text-xs"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4 flex justify-center md:justify-end">
+                            <div class="w-44 h-44 rounded-[28px] bg-white/15 border border-white/30 p-5 flex flex-col items-center justify-center text-center overflow-hidden">
+                                <div id="hero-cover-box" class="w-16 h-16 rounded-2xl bg-[#fcfaf5] text-tealcalm flex items-center justify-center text-3xl mb-3 overflow-hidden">
+                                    <i id="hero-icon" class="fa-solid fa-frog"></i>
+                                </div>
+                                <span id="hero-ep" class="text-xs font-extrabold uppercase">EPISODE 1</span>
+                                <span id="hero-genre" class="text-[11px] text-sky-100 mt-0.5">Psikologis</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Cuplikan Episode</h2>
+                        <button type="button" data-page="episode" class="nav-btn px-4 py-2 rounded-full bg-cream-pill text-tealcalm-deep text-xs font-extrabold">Lihat Semua &rarr;</button>
+                    </div>
+                    <div id="home-episodes" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+                </div>
+
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Pratinjau Karakter</h2>
+                        <button type="button" data-page="karakter" class="nav-btn px-4 py-2 rounded-full bg-tealcalm text-white text-xs font-extrabold">Buka Galeri &rarr;</button>
+                    </div>
+                    <div id="home-characters" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+                </div>
+            </section>
+
+            <!-- HALAMAN: DAFTAR EPISODE -->
+            <section id="page-episode" class="view-page space-y-6">
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Daftar Episode</h2>
+                        <p class="text-sm text-slate-600">Filter berdasarkan genre atau cari judul.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-genre="Semua" class="genre-btn px-4 py-1.5 rounded-full bg-tealcalm text-white text-xs font-bold">Semua</button>
+                        <button type="button" data-genre="Psikologis" class="genre-btn px-4 py-1.5 rounded-full bg-cream-pill text-slate-700 text-xs font-bold">Psikologis</button>
+                        <button type="button" data-genre="Refleksi" class="genre-btn px-4 py-1.5 rounded-full bg-cream-pill text-slate-700 text-xs font-bold">Refleksi</button>
+                        <button type="button" data-genre="Drama" class="genre-btn px-4 py-1.5 rounded-full bg-cream-pill text-slate-700 text-xs font-bold">Drama</button>
+                        <button type="button" data-genre="Misteri" class="genre-btn px-4 py-1.5 rounded-full bg-cream-pill text-slate-700 text-xs font-bold">Misteri</button>
+                        <input type="search" id="episode-search" placeholder="Cari judul..." class="px-4 py-1.5 rounded-full bg-cream-bg border border-cream-border text-xs w-48">
+                    </div>
+                </div>
+                <div id="episodes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- HALAMAN: KARAKTER & KREDIT -->
+            <section id="page-karakter" class="view-page space-y-6">
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-6">
+                    <div class="flex flex-wrap items-end justify-between gap-3 border-b border-cream-border pb-4">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Karakter &amp; Kredit</h2>
+                            <p class="text-xs sm:text-sm text-slate-600">Daftar tokoh dan kredit foto per episode.</p>
+                        </div>
+                        <div id="char-filter-bar" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div id="characters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    <div class="rounded-2xl bg-cream-bg border border-cream-border p-5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display font-extrabold text-sm text-slate-900">Kredit Foto</h3>
+                            <span id="credits-count" class="px-3 py-1 rounded-full bg-tealcalm-soft text-tealcalm-deep text-xs font-extrabold">0</span>
+                        </div>
+                        <div id="credits-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HALAMAN: SARAN -->
+            <section id="page-saran" class="view-page space-y-6">
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <form id="feedback-form" class="lg:col-span-7 bg-cream-bg rounded-2xl p-5 border border-cream-border space-y-4">
+                        <h2 class="font-display text-xl font-extrabold text-slate-900">Kirim Saran</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="fb-name" required placeholder="Nama / Nama Pena" class="px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                            <input type="text" id="fb-topic" value="Umum" placeholder="Topik / Episode" class="px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                        </div>
+                        <textarea id="fb-msg" rows="4" required placeholder="Tulis saran atau tanggapan..." class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm"></textarea>
+                        <button type="submit" class="px-6 py-2.5 rounded-full bg-tealcalm text-white font-extrabold text-sm">Kirim Saran</button>
+                    </form>
+                    <div class="lg:col-span-5 space-y-3">
+                        <h3 class="font-display font-extrabold text-base text-slate-900">Catatan Terbaru</h3>
+                        <div id="feedback-list" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- HALAMAN: BERANDA PENULIS -->
+            <section id="page-penulis" class="view-page space-y-6">
+                <div class="rounded-[32px] bg-gradient-to-r from-[#5b99b3] to-[#3d7289] text-white p-6 sm:p-8 shadow-hero flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#fcfaf5] text-tealcalm-deep text-xs font-extrabold">
+                            <i class="fa-solid fa-cat"></i> BERANDA PENULIS
+                        </span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-2">Ruang Kendali Penulis</h2>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button type="button" id="btn-new-episode" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold">+ Episode Baru</button>
+                        <button type="button" id="btn-new-character" class="px-4 py-2.5 rounded-full bg-white/20 hover:bg-white/30 text-white text-xs font-extrabold">+ Karakter Baru</button>
+                        <button type="button" id="btn-exit-penulis" class="px-5 py-2.5 rounded-full bg-[#fcfaf5] text-tealcalm-deep text-xs font-extrabold">Keluar</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button type="button" data-stat="episodes" class="stat-btn text-left rounded-3xl p-5 border-2 border-cream-border bg-white shadow-soft">
+                        <span class="text-[11px] font-extrabold uppercase text-slate-500 block">Total Episode</span>
+                        <span id="stat-episodes" class="font-display text-3xl font-extrabold text-slate-900 mt-1 block">0</span>
+                    </button>
+                    <button type="button" data-stat="readers" class="stat-btn text-left rounded-3xl p-5 border-2 border-cream-border bg-white shadow-soft">
+                        <span class="text-[11px] font-extrabold uppercase text-tealcalm-deep block">Total Pembaca</span>
+                        <span id="stat-readers" class="font-display text-3xl font-extrabold text-slate-900 mt-1 block">0</span>
+                    </button>
+                    <button type="button" data-stat="feedback" class="stat-btn text-left rounded-3xl p-5 border-2 border-cream-border bg-white shadow-soft">
+                        <span class="text-[11px] font-extrabold uppercase text-amber-700 block">Saran &amp; Masukan</span>
+                        <span id="stat-feedback" class="font-display text-3xl font-extrabold text-slate-900 mt-1 block">0</span>
+                    </button>
+                    <button type="button" data-stat="accounts" class="stat-btn text-left rounded-3xl p-5 border-2 border-cream-border bg-white shadow-soft">
+                        <span class="text-[11px] font-extrabold uppercase text-indigo-700 block">Akun Terdaftar</span>
+                        <span id="stat-accounts" class="font-display text-3xl font-extrabold text-slate-900 mt-1 block">0</span>
+                    </button>
+                </div>
+
+                <div id="penulis-detail" class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-3 min-w-0"></div>
+            </section>
+
+            <!-- HALAMAN TERPISAH: EDITOR EPISODE -->
+            <section id="page-editor-episode" class="view-page space-y-6">
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-5 min-w-0">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center border-b border-cream-border pb-4">
+                        <div class="md:col-span-5 min-w-0">
+                            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Editor Episode</h2>
+                            <p class="text-xs text-slate-500">Edit naskah, jadwal tayang, sampul, atau unggah PDF.</p>
+                        </div>
+                        <div class="md:col-span-7 flex items-center gap-2 min-w-0">
+                            <button type="button" data-page="penulis" class="nav-btn shrink-0 px-4 py-2 rounded-full bg-cream-pill text-slate-700 text-xs font-extrabold">&larr; Beranda Penulis</button>
+                            <select id="ep-picker" class="min-w-0 flex-1 truncate px-4 py-2 rounded-full bg-cream-pill border border-cream-border text-xs font-extrabold text-slate-800"></select>
+                        </div>
+                    </div>
+
+                    <form id="ep-form" class="space-y-4">
+                        <input type="hidden" id="ep-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Label</label>
+                                <input type="text" id="ep-badge" required class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Status</label>
+                                <select id="ep-status" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                                    <option value="Tayang">Tayang</option>
+                                    <option value="Segera Tayang">Segera Tayang</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Genre</label>
+                                <select id="ep-genre" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                                    <option value="Psikologis">Psikologis</option>
+                                    <option value="Refleksi">Refleksi</option>
+                                    <option value="Drama">Drama</option>
+                                    <option value="Misteri">Misteri</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Koleksi</label>
+                                <input type="text" id="ep-collection" placeholder="Isi Pikiran" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                        </div>
+
+                        <div id="ep-date-wrap" class="hidden rounded-2xl bg-amber-50 border border-amber-200 p-4">
+                            <label for="ep-release-date" class="block text-[11px] font-extrabold text-amber-800 uppercase mb-1">Tanggal Tayang</label>
+                            <input type="date" id="ep-release-date" class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs font-extrabold">
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-extrabold mb-1">Judul Episode</label>
+                                <input type="text" id="ep-title" required class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Ikon</label>
+                                <select id="ep-icon" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                                    <option value="fa-frog">Katak</option>
+                                    <option value="fa-brain">Psikologis</option>
+                                    <option value="fa-door-closed">Pintu</option>
+                                    <option value="fa-heart">Hati</option>
+                                    <option value="fa-book-open">Buku</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="rounded-2xl bg-cream-bg border border-cream-border p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div id="ep-cover-preview" class="w-14 h-16 rounded-2xl bg-tealcalm text-white flex items-center justify-center text-xl overflow-hidden">
+                                        <i class="fa-solid fa-book-open"></i>
+                                    </div>
+                                    <span class="text-xs font-extrabold">Sampul Episode</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="cursor-pointer px-4 py-1.5 rounded-full bg-tealcalm-soft text-tealcalm-deep text-xs font-extrabold">
+                                        Unggah Sampul
+                                        <input type="file" id="ep-cover-file" accept="image/*" class="hidden">
+                                    </label>
+                                    <button type="button" id="ep-cover-clear" class="px-3 py-1.5 rounded-full bg-white border border-cream-border text-xs font-bold">Hapus</button>
+                                </div>
+                            </div>
+                            <input type="url" id="ep-cover-url" placeholder="https://.../sampul.jpg" class="w-full px-3.5 py-2 rounded-2xl bg-white border border-cream-border text-xs">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold mb-1">Sinopsis</label>
+                            <textarea id="ep-synopsis" rows="2" required class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold mb-1">Kutipan</label>
+                            <input type="text" id="ep-quote" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs">
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="text-xs font-extrabold">Isi Naskah</label>
+                                <label class="cursor-pointer px-4 py-1.5 rounded-full bg-tealcalm-soft text-tealcalm-deep text-xs font-extrabold">
+                                    <i class="fa-solid fa-file-pdf"></i> Unggah PDF
+                                    <input type="file" id="ep-pdf-file" accept="application/pdf,.pdf" class="hidden">
+                                </label>
+                            </div>
+                            <textarea id="ep-content" rows="10" class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border font-serif text-sm"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2">
+                            <button type="button" id="ep-delete-btn" class="hidden px-4 py-2 rounded-full bg-rose-50 text-rose-600 text-xs font-extrabold">Hapus Episode</button>
+                            <button type="submit" class="ml-auto px-6 py-2.5 rounded-full bg-tealcalm hover:bg-tealcalm-dark text-white text-sm font-extrabold">Simpan Episode</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- HALAMAN TERPISAH: EDITOR KARAKTER -->
+            <section id="page-editor-karakter" class="view-page space-y-6">
+                <div class="bg-white rounded-[32px] p-6 sm:p-8 border border-cream-border shadow-soft space-y-5 min-w-0">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center border-b border-cream-border pb-4">
+                        <div class="md:col-span-5 min-w-0">
+                            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Editor Karakter</h2>
+                            <p class="text-xs text-slate-500">Edit profil, foto, dan kredit sumber foto karakter.</p>
+                        </div>
+                        <div class="md:col-span-7 flex items-center gap-2 min-w-0">
+                            <button type="button" data-page="penulis" class="nav-btn shrink-0 px-4 py-2 rounded-full bg-cream-pill text-slate-700 text-xs font-extrabold">&larr; Beranda Penulis</button>
+                            <select id="char-picker" class="min-w-0 flex-1 truncate px-4 py-2 rounded-full bg-cream-pill border border-cream-border text-xs font-extrabold text-slate-800"></select>
+                        </div>
+                    </div>
+
+                    <form id="char-form" class="space-y-4">
+                        <input type="hidden" id="char-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Nama Karakter</label>
+                                <input type="text" id="char-name" required class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Episode</label>
+                                <input type="text" id="char-episode" placeholder="Episode 2" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Peran</label>
+                                <input type="text" id="char-role" required class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-extrabold mb-1">Ikon</label>
+                                <select id="char-icon" class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-bold">
+                                    <option value="fa-user">Tokoh</option>
+                                    <option value="fa-eye">Pengamat</option>
+                                    <option value="fa-frog">Katak</option>
+                                    <option value="fa-hand-holding-heart">Sahabat</option>
+                                    <option value="fa-user-shield">Pelindung</option>
+                                    <option value="fa-heart">Drama</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-extrabold mb-1">Deskripsi</label>
+                            <textarea id="char-desc" rows="3" required class="w-full px-3.5 py-2.5 rounded-2xl bg-cream-bg border border-cream-border text-xs"></textarea>
+                        </div>
+
+                        <div class="rounded-2xl bg-cream-bg border border-cream-border p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div class="flex items-center gap-3">
+                                    <div id="char-photo-preview" class="w-14 h-14 rounded-2xl bg-tealcalm text-white flex items-center justify-center text-xl overflow-hidden">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+                                    <span class="text-xs font-extrabold">Foto Karakter</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="cursor-pointer px-4 py-1.5 rounded-full bg-tealcalm-soft text-tealcalm-deep text-xs font-extrabold">
+                                        Unggah Foto
+                                        <input type="file" id="char-photo-file" accept="image/*" class="hidden">
+                                    </label>
+                                    <button type="button" id="char-photo-clear" class="px-3 py-1.5 rounded-full bg-white border border-cream-border text-xs font-bold">Hapus</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <input type="url" id="char-photo-url" placeholder="https://.../foto.jpg" class="px-3.5 py-2 rounded-2xl bg-white border border-cream-border text-xs">
+                                <input type="text" id="char-credit-name" placeholder="Kredit foto (mis. @akun)" class="px-3.5 py-2 rounded-2xl bg-white border border-cream-border text-xs">
+                                <input type="url" id="char-credit-url" placeholder="Link sumber (opsional)" class="px-3.5 py-2 rounded-2xl bg-white border border-cream-border text-xs">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2">
+                            <button type="button" id="char-delete-btn" class="hidden px-4 py-2 rounded-full bg-rose-50 text-rose-600 text-xs font-extrabold">Hapus Karakter</button>
+                            <button type="submit" class="ml-auto px-6 py-2.5 rounded-full bg-tealcalm hover:bg-tealcalm-dark text-white text-sm font-extrabold">Simpan Karakter</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL PREVIEW EPISODE -->
+    <div id="preview-modal" class="fixed inset-0 z-[62] hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-[#fcfaf5] rounded-[28px] max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-cream-border">
+            <div class="sticky top-0 z-10 bg-tealcalm text-white px-5 py-3.5 flex items-center justify-between gap-2">
+                <span id="preview-badge" class="text-xs font-extrabold uppercase tracking-wide">EPISODE 1</span>
+                <button type="button" id="preview-close" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+                <div id="preview-cover-wrap" class="hidden rounded-2xl overflow-hidden max-h-56 border border-cream-border">
+                    <img id="preview-cover-img" alt="" class="w-full h-full object-cover">
+                </div>
+                <div class="text-center space-y-1">
+                    <h3 id="preview-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900">Judul</h3>
+                    <p id="preview-meta" class="text-xs font-bold text-tealcalm-deep">Genre</p>
+                </div>
+                <blockquote id="preview-quote" class="p-4 rounded-2xl bg-tealcalm-soft/60 border border-tealcalm/20 font-serif italic text-sm text-slate-700 text-center"></blockquote>
+                <p id="preview-synopsis" class="text-xs sm:text-sm text-slate-600 leading-relaxed text-center"></p>
+
+                <div class="rounded-2xl bg-white border border-cream-border p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-slate-800">Rating &amp; Ulasan</span>
+                        <span id="preview-rating-avg" class="text-xs font-extrabold text-amber-600">Belum ada rating</span>
+                    </div>
+                    <div id="preview-stars" class="flex items-center gap-1 text-lg text-slate-300 cursor-pointer">
+                        <button type="button" data-star="1" class="star-btn hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="2" class="star-btn hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="3" class="star-btn hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="4" class="star-btn hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                        <button type="button" data-star="5" class="star-btn hover:scale-110 transition"><i class="fa-solid fa-star"></i></button>
+                    </div>
+                    <form id="preview-review-form" class="space-y-2">
+                        <textarea id="preview-review-text" rows="2" placeholder="Tulis ulasan singkatmu tentang episode ini..." class="w-full px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"></textarea>
+                        <button type="submit" class="px-4 py-1.5 rounded-full bg-cream-pill text-tealcalm-deep text-xs font-extrabold hover:bg-tealcalm-soft">Kirim Ulasan</button>
+                    </form>
+                    <div id="preview-reviews-list" class="space-y-2 max-h-40 overflow-y-auto pt-1"></div>
+                </div>
+
+                <button type="button" id="preview-read-btn" class="w-full py-3 rounded-full bg-tealcalm hover:bg-tealcalm-dark text-white font-extrabold text-sm shadow">
+                    Baca Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PEMBACA -->
+    <div id="reader-modal" class="is-closed reader-cream" role="dialog" aria-modal="true">
+        <div class="sticky top-0 z-20 bg-[#5b99b3] text-white px-4 py-3 shadow">
+            <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+                <button type="button" id="reader-close" class="px-4 py-1.5 rounded-full bg-white/20 hover:bg-white/30 text-xs font-extrabold shrink-0">Tutup</button>
+                <span id="reader-title" class="text-xs sm:text-sm font-extrabold truncate">Judul</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-font="-1" class="font-btn w-8 h-8 rounded-xl bg-white/20 text-xs font-extrabold">A-</button>
+                    <button type="button" data-font="1" class="font-btn w-8 h-8 rounded-xl bg-white/20 text-xs font-extrabold">A+</button>
+                    <button type="button" data-theme="reader-white" class="theme-btn w-6 h-6 rounded-full bg-white border-2 border-sky-100" aria-label="Tema Putih"></button>
+                    <button type="button" data-theme="reader-cream" class="theme-btn w-6 h-6 rounded-full bg-[#fcfaf5] border-2 border-sky-100" aria-label="Tema Krem"></button>
+                    <button type="button" data-theme="reader-brown" class="theme-btn w-6 h-6 rounded-full bg-[#4a3525] border-2 border-sky-100" aria-label="Tema Cokelat"></button>
+                    <button type="button" data-theme="reader-night" class="theme-btn w-6 h-6 rounded-full bg-[#162229] border-2 border-sky-100" aria-label="Tema Malam"></button>
+                </div>
+            </div>
+        </div>
+        <article class="max-w-2xl mx-auto px-5 sm:px-8 py-10 space-y-6">
+            <div id="reader-cover-wrap" class="hidden rounded-3xl overflow-hidden border border-current/15 max-h-80">
+                <img id="reader-cover-img" alt="" class="w-full h-full object-cover">
+            </div>
+            <div class="text-center border-b border-current/15 pb-6 space-y-2">
+                <span id="reader-badge" class="inline-block px-3.5 py-1 rounded-full bg-tealcalm-soft text-tealcalm-deep text-xs font-extrabold">EPISODE 1</span>
+                <h1 id="reader-heading" class="font-display text-2xl sm:text-4xl font-extrabold">Judul</h1>
+                <p id="reader-meta" class="text-xs opacity-75">Genre</p>
+            </div>
+            <div id="reader-body" class="font-serif leading-[1.95] space-y-5 text-lg"></div>
+        </article>
+    </div>
+
+    <!-- MODAL AUTH -->
+    <div id="auth-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[28px] max-w-md w-full overflow-hidden shadow-2xl">
+            <div class="bg-tealcalm text-white px-6 py-4 flex items-center justify-between">
+                <h3 id="auth-heading" class="font-display font-extrabold text-lg">Log in</h3>
+                <button type="button" id="auth-close" class="w-8 h-8 rounded-full bg-white/20"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="auth-form" class="p-6 space-y-4 bg-cream-bg">
+                <div id="auth-name-wrap" class="hidden">
+                    <label class="block text-xs font-extrabold mb-1">Nama Pembaca</label>
+                    <input type="text" id="auth-name" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">Email</label>
+                    <input type="email" id="auth-email" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">Kata Sandi</label>
+                    <input type="password" id="auth-pass" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                </div>
+                <button type="submit" id="auth-submit" class="w-full py-2.5 rounded-full bg-tealcalm text-white font-extrabold text-sm">Log in</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL KELOLA AKUN PEMBACA -->
+    <div id="account-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[28px] max-w-md w-full overflow-hidden shadow-2xl border border-cream-border">
+            <div class="bg-tealcalm text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-display font-extrabold text-lg">Kelola Akun</h3>
+                <button type="button" id="account-close" class="w-8 h-8 rounded-full bg-white/20"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="account-form" class="p-6 space-y-4 bg-cream-bg">
+                <div class="flex items-center gap-4">
+                    <div id="acc-avatar-preview" class="w-16 h-16 rounded-2xl bg-tealcalm-soft border border-tealcalm/30 overflow-hidden flex items-center justify-center shrink-0"></div>
+                    <div class="space-y-1.5">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-tealcalm text-white text-xs font-extrabold">
+                            <i class="fa-solid fa-camera"></i> Ganti dari HP / File
+                            <input type="file" id="acc-avatar-file" accept="image/*" class="hidden">
+                        </label>
+                        <p class="text-[11px] text-slate-500">Atau pilih 1 dari 4 avatar bawaan di bawah.</p>
+                    </div>
+                </div>
+                <div id="acc-preset-grid" class="grid grid-cols-4 gap-2"></div>
+                <div>
+                    <label class="block text-xs font-extrabold mb-1">Nama Tampilan</label>
+                    <input type="text" id="acc-name" required class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-sm">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-tealcalm hover:bg-tealcalm-dark text-white font-extrabold text-sm">Simpan Profil</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PROFIL PEMBACA (UNTUK PENULIS) -->
+    <div id="reader-profile-modal" class="fixed inset-0 z-[66] hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-[#fcfaf5] rounded-[28px] max-w-lg w-full max-h-[88vh] overflow-y-auto shadow-2xl border border-cream-border">
+            <div class="bg-tealcalm text-white px-6 py-4 flex items-center justify-between">
+                <h3 class="font-display font-extrabold text-base">Profil Pembaca</h3>
+                <button type="button" id="reader-profile-close" class="w-8 h-8 rounded-full bg-white/20"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="reader-profile-body" class="p-6 space-y-5"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PIN PENULIS -->
+    <div id="pin-modal" class="fixed inset-0 z-[65] hidden bg-slate-900/60 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[28px] max-w-xs w-full overflow-hidden shadow-2xl">
+            <div class="bg-tealcalm text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-display font-extrabold text-sm">Akses Penulis</span>
+                <button type="button" id="pin-close" class="w-7 h-7 rounded-full bg-white/20 text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="pin-form" class="p-5 space-y-3 bg-cream-bg">
+                <input type="password" id="pin-input" inputmode="numeric" placeholder="••••••" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cream-border text-center text-lg tracking-[0.35em] font-extrabold">
+                <p id="pin-error" class="hidden text-[11px] font-bold text-rose-600 text-center">PIN salah.</p>
+                <button type="submit" class="w-full py-2.5 rounded-full bg-tealcalm text-white font-extrabold text-xs">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[2147483647] hidden items-center gap-2 px-5 py-3 rounded-full bg-tealcalm-deep text-white text-xs font-extrabold shadow-lg">
+        <i class="fa-solid fa-cat"></i>
+        <span id="toast-text">Tersimpan</span>
+    </div>
+
+    <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        const PIN = '132006';
+        const STORE = {
+            episodes: 'ruang_cerita_episodes_realtime_v4',
+            characters: 'ruang_cerita_characters_realtime_v1',
+            feedback: 'ruang_cerita_suggestions_realtime_v1',
+            readers: 'ruang_cerita_readers_realtime_v1',
+            accounts: 'ruang_cerita_accounts_realtime_v1',
+            reviews: 'ruang_cerita_reviews_realtime_v1',
+            user: 'ruang_cerita_user',
+            font: 'ruang_cerita_font_px',
+            theme: 'ruang_cerita_reader_theme'
+        };
+
+        const DEFAULT_AVATARS = [
+            { id: 'av-1', label: 'Kucing Langit', bg: '#eaf4f8', fg: '#3d7289', icon: 'fa-cat' },
+            { id: 'av-2', label: 'Katak Senja', bg: '#fef3c7', fg: '#b45309', icon: 'fa-frog' },
+            { id: 'av-3', label: 'Lentera', bg: '#fce7f3', fg: '#be185d', icon: 'fa-sparkles' },
+            { id: 'av-4', label: 'Pena Malam', bg: '#e0e7ff', fg: '#4338ca', icon: 'fa-feather-pointed' }
+        ];
+
+        const SEED_EPISODES = [
+            { id: 'katak', badge: 'EPISODE 1', status: 'Tayang', title: 'KATAK (Suara Katak Yang Mulai Terdengar)', genre: 'Psikologis', collection: 'Isi Pikiran', icon: 'fa-frog', synopsis: 'Thriller psikologis tentang suara halusinasi dan rasa bersalah.', quote: 'Air itu menghangat sedikit demi sedikit.', content: 'BAGIAN 1 — SUARA KATAK\n\nSaat semua terasa aman, katak-katak itu datang.' },
+            { id: 'close', badge: 'EPISODE 2', status: 'Tayang', title: 'CLOSE (Catatan Hati & Ruang Tertutup)', genre: 'Refleksi', collection: 'Isi Pikiran', icon: 'fa-door-closed', synopsis: 'Upaya berdamai dengan diri sendiri layaknya karakter game.', quote: 'Tidak perlu menjadi orang lain untuk terlihat bersinar.', content: 'CLOSE — tertutup\n\nSemuanya terasa tertutup.' },
+            { id: 'rumah-hangat', badge: 'EPISODE 3', status: 'Tayang', title: 'Rumah yang Tidak Pernah Benar-Benar Hangat?', genre: 'Drama', collection: 'Drama Keluarga', icon: 'fa-heart', synopsis: 'Persahabatan masa kecil dengan Ana di tengah luka.', quote: 'Semoga ada yang mencintaimu dengan tulus.', content: 'RUMAH YANG TIDAK PERNAH BENAR-BENAR HANGAT?' },
+            { id: 'rindu-ibu', badge: 'EPISODE 5', status: 'Tayang', title: 'Rindu Ibu', genre: 'Drama', collection: 'Drama Keluarga', icon: 'fa-heart', synopsis: 'Kehilangan sosok ibu dan penguat kecil untuk bertahan.', quote: 'Cukup hadir untuk membuat kita bertahan satu hari lagi.', content: 'RINDU IBU\n\nSetiap pagi dulu selalu dimulai dengan suara ibu.' }
+        ];
+
+        const SEED_CHARACTERS = [
+            { id: 'c-1', episode: 'Episode 1', name: 'Pengamat', role: 'Tokoh Utama • KATAK', icon: 'fa-eye', desc: 'Peka pada gestur dan dihantui rasa bersalah.', photoUrl: '', creditName: '', creditUrl: '' },
+            { id: 'c-2', episode: 'Episode 2', name: 'Sang Pengamat', role: 'Tokoh Utama • CLOSE', icon: 'fa-eye', desc: 'Payah mengungkapkan perasaan, suka membantu diam-diam.', photoUrl: '', creditName: '', creditUrl: '' },
+            { id: 'c-3', episode: 'Episode 3', name: 'Ana', role: 'Sahabat Masa Kecil', icon: 'fa-hand-holding-heart', desc: 'Sahabat tulus yang menjadi ruang aman.', photoUrl: '', creditName: '', creditUrl: '' }
+        ];
+
+        const SLIDES = [
+            { badge: 'EPISODE UNGGULAN', title: 'KATAK (Suara Katak Yang Mulai Terdengar)', desc: 'Thriller psikologis tentang suara halusinasi dan rasa bersalah.', epId: 'katak', ep: 'EPISODE 1', genre: 'Psikologis', icon: 'fa-frog' },
+            { badge: 'CATATAN REFLEKSI', title: 'CLOSE (Catatan Hati di Ruang Tertutup)', desc: 'Setiap orang punya karakternya masing-masing.', epId: 'close', ep: 'EPISODE 2', genre: 'Refleksi', icon: 'fa-door-closed' },
+            { badge: 'DRAMA KELUARGA', title: 'Rindu Ibu', desc: 'Kadang cukup hadir untuk bertahan satu hari lagi.', epId: 'rindu-ibu', ep: 'EPISODE 5', genre: 'Drama', icon: 'fa-heart' }
+        ];
+
+        const readJson = (key, fallback) => {
+            try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; }
+        };
+        const writeJson = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+        const esc = (str = '') => String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        const safeImgSrc = (url = '') => {
+            const u = String(url).trim();
+            if (!u) return '';
+            if (u.startsWith('data:image/')) return u;
+            try {
+                const parsed = new URL(u);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+            } catch {}
+            return '';
+        };
+
+        let state = {
+            episodes: readJson(STORE.episodes, SEED_EPISODES),
+            characters: readJson(STORE.characters, SEED_CHARACTERS),
+            feedback: readJson(STORE.feedback, []),
+            readers: readJson(STORE.readers, []),
+            accounts: readJson(STORE.accounts, []),
+            reviews: readJson(STORE.reviews, {}),
+            user: readJson(STORE.user, null),
+            page: 'beranda',
+            adminUnlocked: false,
+            statTab: 'episodes',
+            selectedReaderEpId: '',
+            genre: 'Semua',
+            charEp: 'Semua',
+            search: '',
+            slide: 0,
+            authMode: 'login',
+            fontPx: Number(localStorage.getItem(STORE.font)) || 18,
+            theme: localStorage.getItem(STORE.theme) || 'reader-cream',
+            previewEpId: '',
+            previewRating: 5,
+            tempAvatarUrl: '',
+            tempAvatarPreset: 'av-1',
+            epCoverUpload: '',
+            charPhotoUpload: '',
+            catClicks: 0,
+            catTimer: null,
+            toastTimer: null
+        };
+
+        const $ = (id) => document.getElementById(id);
+
+        function avatarHtml(userOrAccount, sizeClass = 'w-10 h-10') {
+            const custom = safeImgSrc(userOrAccount?.avatarUrl);
+            if (custom) {
+                return `<img src="${esc(custom)}" alt="" class="${sizeClass} rounded-2xl object-cover shrink-0 border border-cream-border">`;
+            }
+            const preset = DEFAULT_AVATARS.find((a) => a.id === userOrAccount?.avatarPreset) || DEFAULT_AVATARS[0];
+            return `<span class="${sizeClass} rounded-2xl flex items-center justify-center shrink-0" style="background:${preset.bg};color:${preset.fg}"><i class="fa-solid ${preset.icon}"></i></span>`;
+        }
+
+        function getReaderKey(entry) {
+            return String(entry?.readerEmail || entry?.readerName || '').trim().toLowerCase();
+        }
+
+        function getUniqueReaderKeys(logs = state.readers) {
+            return [...new Set((logs || []).map(getReaderKey).filter(Boolean))];
+        }
+
+        function findAccountByReader(nameOrKey) {
+            const target = String(nameOrKey || '').trim().toLowerCase();
+            return state.accounts.find((a) =>
+                String(a.name || '').trim().toLowerCase() === target ||
+                String(a.email || '').trim().toLowerCase() === target
+            ) || null;
+        }
+
+        function toast(msg) {
+            $('toast-text').textContent = msg;
+            $('toast').classList.remove('hidden');
+            $('toast').classList.add('flex');
+            clearTimeout(state.toastTimer);
+            state.toastTimer = setTimeout(() => {
+                $('toast').classList.add('hidden');
+                $('toast').classList.remove('flex');
+            }, 2200);
+        }
+
+        function goPage(page) {
+            if ((page === 'penulis' || page === 'editor-episode' || page === 'editor-karakter') && !state.adminUnlocked) {
+                $('pin-modal').classList.remove('hidden');
+                return;
+            }
+            state.page = page;
+            document.querySelectorAll('.view-page').forEach((el) => el.classList.toggle('active', el.id === `page-${page}`));
+            document.querySelectorAll('.nav-btn[data-page]').forEach((btn) => {
+                const p = btn.dataset.page;
+                if (p === 'penulis') {
+                    btn.classList.toggle('hidden', !state.adminUnlocked);
+                    btn.className = `${state.adminUnlocked ? '' : 'hidden '}nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold border ${p === page ? 'bg-tealcalm text-white border-tealcalm' : 'bg-tealcalm-soft text-tealcalm-deep border-tealcalm/30'}`;
+                } else {
+                    btn.className = `nav-btn px-4 py-2 rounded-full text-xs sm:text-sm font-bold ${p === page ? 'bg-tealcalm text-white' : 'text-slate-700 hover:text-tealcalm-deep'}`;
+                }
+            });
+            if (page === 'penulis') renderPenulis();
+            if (page === 'editor-episode') renderEpPicker();
+            if (page === 'editor-karakter') renderCharPicker();
+            window.scrollTo(0, 0);
+        }
+
+        function renderAuth() {
+            const u = state.user;
+            $('auth-guest-bar').classList.toggle('hidden', Boolean(u));
+            $('auth-member-bar').classList.toggle('hidden', !u);
+            $('auth-member-bar').classList.toggle('flex', Boolean(u));
+            if (u) {
+                const acc = state.accounts.find((a) => a.email === u.email) || u;
+                $('auth-member-avatar-wrap').innerHTML = avatarHtml(acc, 'w-6 h-6 text-[11px]');
+                $('auth-member-label').textContent = `Halo, ${acc.name}`;
+            }
+        }
+
+        function renderHero() {
+            const s = SLIDES[state.slide % SLIDES.length];
+            const ep = state.episodes.find((e) => e.id === s.epId);
+            const cover = safeImgSrc(ep?.coverUrl);
+            $('hero-badge').textContent = s.badge;
+            $('hero-title').textContent = s.title;
+            $('hero-desc').textContent = s.desc;
+            $('hero-ep').textContent = ep?.badge || s.ep;
+            $('hero-genre').textContent = ep?.genre || s.genre;
+            $('hero-cover-box').innerHTML = cover
+                ? `<img src="${esc(cover)}" alt="" class="w-full h-full object-cover">`
+                : `<i class="fa-solid ${esc(s.icon)}"></i>`;
+            $('hero-read-btn').onclick = () => openPreview(s.epId);
+            $('hero-dots').innerHTML = SLIDES.map((_, i) => `<button type="button" data-slide="${i}" class="hero-dot h-2 rounded-full ${i === state.slide ? 'w-8 bg-white' : 'w-3 bg-white/40'}"></button>`).join('');
+            document.querySelectorAll('.hero-dot').forEach((d) => { d.onclick = () => { state.slide = Number(d.dataset.slide); renderHero(); }; });
+        }
+
+        function renderHome() {
+            $('home-episodes').innerHTML = state.episodes.slice(0, 3).map((ep) => {
+                const cover = safeImgSrc(ep.coverUrl);
+                return `
+                    <article data-open-ep="${esc(ep.id)}" class="cursor-pointer rounded-3xl bg-cream-bg border border-cream-border p-5 space-y-2 hover:border-tealcalm">
+                        ${cover ? `<div class="h-32 rounded-2xl overflow-hidden mb-2"><img src="${esc(cover)}" alt="" class="w-full h-full object-cover"></div>` : ''}
+                        <span class="px-3 py-1 rounded-full bg-tealcalm-soft text-tealcalm-deep text-[11px] font-extrabold">${esc(ep.badge)}</span>
+                        <h3 class="font-display font-extrabold text-sm text-slate-900">${esc(ep.title)}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-3">${esc(ep.synopsis)}</p>
+                    </article>
+                `;
+            }).join('');
+
+            $('home-characters').innerHTML = state.characters.slice(0, 3).map((c) => {
+                const photo = safeImgSrc(c.photoUrl);
+                return `
+                    <article class="rounded-3xl bg-cream-bg border border-cream-border p-5 flex items-start gap-3">
+                        ${photo ? `<img src="${esc(photo)}" alt="" class="w-12 h-12 rounded-2xl object-cover shrink-0">` : `<div class="w-12 h-12 rounded-2xl bg-tealcalm text-white flex items-center justify-center shrink-0"><i class="fa-solid ${esc(c.icon || 'fa-user')}"></i></div>`}
+                        <div class="min-w-0">
+                            <h3 class="font-display font-extrabold text-sm text-slate-900 truncate">${esc(c.name)}</h3>
+                            <p class="text-[11px] font-bold text-tealcalm truncate">${esc(c.episode || '')} • ${esc(c.role)}</p>
+                            <p class="text-xs text-slate-600 mt-1 line-clamp-2">${esc(c.desc)}</p>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            document.querySelectorAll('[data-open-ep]').forEach((el) => { el.onclick = () => openPreview(el.dataset.openEp); });
+        }
+
+        function renderEpisodes() {
+            const list = state.episodes.filter((ep) =>
+                (state.genre === 'Semua' || ep.genre === state.genre) &&
+                (!state.search || ep.title.toLowerCase().includes(state.search) || ep.synopsis.toLowerCase().includes(state.search))
+            );
+            $('episodes-grid').innerHTML = list.map((ep) => {
+                const cover = safeImgSrc(ep.coverUrl);
+                return `
+                    <article data-open-ep="${esc(ep.id)}" class="cursor-pointer bg-white rounded-3xl p-5 border border-cream-border shadow-soft space-y-2 hover:-translate-y-0.5 transition">
+                        ${cover ? `<div class="h-36 rounded-2xl overflow-hidden mb-2"><img src="${esc(cover)}" alt="" class="w-full h-full object-cover"></div>` : ''}
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-tealcalm-soft text-tealcalm-deep text-[11px] font-extrabold">${esc(ep.badge)}</span>
+                            <span class="text-[11px] font-bold ${ep.status === 'Segera Tayang' ? 'text-amber-700' : 'text-emerald-700'}">${esc(ep.status === 'Segera Tayang' ? (ep.releaseDate || 'Segera') : 'Tayang')}</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-base text-slate-900">${esc(ep.title)}</h3>
+                        <p class="text-xs text-slate-600 line-clamp-3">${esc(ep.synopsis)}</p>
+                    </article>
+                `;
+            }).join('');
+            document.querySelectorAll('[data-open-ep]').forEach((el) => { el.onclick = () => openPreview(el.dataset.openEp); });
+        }
+
+        function renderCharacters() {
+            const eps = ['Semua', ...new Set(state.characters.map((c) => c.episode || 'Umum'))];
+            $('char-filter-bar').innerHTML = eps.map((ep) => `
+                <button type="button" data-cep="${esc(ep)}" class="cep-btn px-3 py-1 rounded-full text-xs font-bold ${ep === state.charEp ? 'bg-tealcalm text-white' : 'bg-cream-pill text-slate-700'}">${esc(ep)}</button>
+            `).join('');
+            document.querySelectorAll('.cep-btn').forEach((b) => { b.onclick = () => { state.charEp = b.dataset.cep; renderCharacters(); }; });
+
+            const list = state.charEp === 'Semua' ? state.characters : state.characters.filter((c) => (c.episode || 'Umum') === state.charEp);
+            $('characters-grid').innerHTML = list.map((c) => {
+                const photo = safeImgSrc(c.photoUrl);
+                return `
+                    <article class="bg-white rounded-3xl p-5 border border-cream-border shadow-soft space-y-3">
+                        <div class="flex items-center gap-3">
+                            ${photo ? `<img src="${esc(photo)}" alt="" class="w-14 h-14 rounded-2xl object-cover shrink-0">` : `<div class="w-14 h-14 rounded-2xl bg-tealcalm text-white flex items-center justify-center text-xl shrink-0"><i class="fa-solid ${esc(c.icon || 'fa-user')}"></i></div>`}
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold text-tealcalm-deep bg-tealcalm-soft px-2 py-0.5 rounded-full">${esc(c.episode || 'Umum')}</span>
+                                <h3 class="font-display font-extrabold text-base text-slate-900 truncate mt-1">${esc(c.name)}</h3>
+                                <p class="text-xs font-bold text-tealcalm truncate">${esc(c.role)}</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-600">${esc(c.desc)}</p>
+                        ${c.creditName ? `<p class="text-[11px] text-slate-500 border-t border-cream-border pt-2">Kredit: <strong class="text-tealcalm-deep">${esc(c.creditName)}</strong></p>` : ''}
+                    </article>
+                `;
+            }).join('');
+
+            const credits = state.characters.filter((c) => c.creditName);
+            $('credits-count').textContent = `${credits.length} Kredit`;
+            $('credits-list').innerHTML = credits.length
+                ? credits.map((c) => `<div class="rounded-2xl bg-white border border-cream-border p-3 text-xs flex justify-between gap-2"><span>${esc(c.name)} (${esc(c.episode || 'Umum')})</span><strong class="text-tealcalm-deep">${esc(c.creditName)}</strong></div>`).join('')
+                : `<p class="text-xs text-slate-500 col-span-2">Belum ada kredit foto.</p>`;
+        }
+
+        function renderFeedback() {
+            $('feedback-list').innerHTML = state.feedback.length
+                ? state.feedback.map((f) => `<div class="rounded-2xl bg-cream-bg border border-cream-border p-3 text-xs"><div class="font-extrabold">${esc(f.name)} <span class="text-tealcalm">(${esc(f.topic)})</span></div><p class="text-slate-600 mt-1">${esc(f.message)}</p></div>`).join('')
+                : `<p class="text-xs text-slate-500">Belum ada saran.</p>`;
+        }
+
+        function renderPenulisEpisodesDetail(box) {
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h3 class="font-display font-extrabold text-lg">Episode (${state.episodes.length})</h3>
+                    <button type="button" id="go-char-editor" class="px-4 py-2 rounded-full bg-cream-pill text-tealcalm-deep text-xs font-extrabold">Daftar Karakter &amp; Edit &rarr;</button>
+                </div>
+                <div class="space-y-2">` +
+                state.episodes.map((ep) => `
+                    <div class="rounded-2xl bg-cream-bg border border-cream-border p-3 flex items-center justify-between gap-3 min-w-0">
+                        <span class="text-xs font-bold truncate">${esc(ep.badge)} — ${esc(ep.title)}</span>
+                        <button type="button" data-edit-ep="${esc(ep.id)}" class="shrink-0 px-3.5 py-1.5 rounded-full bg-tealcalm text-white text-xs font-extrabold">Edit</button>
+                    </div>
+                `).join('') + `</div>`;
+
+            $('go-char-editor').onclick = () => {
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="font-display font-extrabold text-lg">Karakter (${state.characters.length})</h3>
+                        <button type="button" id="back-ep-list" class="px-4 py-2 rounded-full bg-cream-pill text-tealcalm-deep text-xs font-extrabold">&larr; Daftar Episode</button>
+                    </div>
+                    <div class="space-y-2">` +
+                    state.characters.map((c) => `
+                        <div class="rounded-2xl bg-cream-bg border border-cream-border p-3 flex items-center justify-between gap-3 min-w-0">
+                            <span class="text-xs font-bold truncate">${esc(c.name)} <span class="text-slate-500">(${esc(c.episode || 'Umum')})</span></span>
+                            <button type="button" data-edit-char="${esc(c.id)}" class="shrink-0 px-3.5 py-1.5 rounded-full bg-tealcalm text-white text-xs font-extrabold">Edit</button>
+                        </div>
+                    `).join('') + `</div>`;
+                $('back-ep-list').onclick = () => renderPenulisEpisodesDetail(box);
+                bindEditButtons();
+            };
+            bindEditButtons();
+        }
+
+        function openReaderProfile(readerNameOrKey) {
+            const acc = findAccountByReader(readerNameOrKey) || { name: readerNameOrKey, email: '-', avatarPreset: 'av-1' };
+            const targetKey = String(acc.email || acc.name || readerNameOrKey).trim().toLowerCase();
+
+            const readEps = [...new Map(
+                state.readers
+                    .filter((r) => {
+                        const rk = getReaderKey(r);
+                        return rk === targetKey || String(r.readerName || '').trim().toLowerCase() === String(acc.name || '').trim().toLowerCase();
+                    })
+                    .map((r) => [r.episodeId || r.title, r])
+            ).values()];
+
+            const userReviews = [];
+            Object.entries(state.reviews || {}).forEach(([epId, list]) => {
+                (list || [])
+                    .filter((rv) => {
+                        const rk = String(rv.email || rv.name || '').trim().toLowerCase();
+                        return rk === targetKey || String(rv.name || '').trim().toLowerCase() === String(acc.name || '').trim().toLowerCase();
+                    })
+                    .forEach((rv) => {
+                        const ep = state.episodes.find((e) => e.id === epId);
+                        userReviews.push({ epTitle: ep?.title || epId, ...rv });
+                    });
+            });
+
+            const userFeedback = (state.feedback || []).filter((f) => {
+                const fk = String(f.email || f.name || '').trim().toLowerCase();
+                return fk === targetKey || String(f.name || '').trim().toLowerCase() === String(acc.name || '').trim().toLowerCase();
+            });
+
+            $('reader-profile-body').innerHTML = `
+                <div class="flex items-center gap-4 rounded-2xl bg-white border border-cream-border p-4">
+                    ${avatarHtml(acc, 'w-16 h-16 text-2xl')}
+                    <div class="min-w-0">
+                        <h4 class="font-display text-lg font-extrabold text-slate-900 truncate">${esc(acc.name)}</h4>
+                        <p class="text-xs text-slate-500 truncate">${esc(acc.email || '-')}</p>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h5 class="text-xs font-extrabold uppercase text-tealcalm-deep">Episode yang Sudah Dibaca (${readEps.length})</h5>
+                    ${readEps.length ? readEps.map((r) => `<div class="rounded-xl bg-white border border-cream-border px-3.5 py-2 text-xs font-bold">${esc(r.badge)} — ${esc(r.title)}</div>`).join('') : `<p class="text-xs text-slate-500">Belum ada riwayat baca.</p>`}
+                </div>
+                <div class="space-y-2">
+                    <h5 class="text-xs font-extrabold uppercase text-amber-700">Review &amp; Rating (${userReviews.length})</h5>
+                    ${userReviews.length ? userReviews.map((rv) => `<div class="rounded-xl bg-white border border-cream-border p-3 text-xs"><div class="flex justify-between"><strong>${esc(rv.epTitle)}</strong><span class="text-amber-500">${'★'.repeat(rv.rating || 0)}</span></div>${rv.text ? `<p class="text-slate-600 mt-1">${esc(rv.text)}</p>` : ''}</div>`).join('') : `<p class="text-xs text-slate-500">Belum ada review.</p>`}
+                </div>
+                <div class="space-y-2">
+                    <h5 class="text-xs font-extrabold uppercase text-indigo-700">Saran &amp; Masukan (${userFeedback.length})</h5>
+                    ${userFeedback.length ? userFeedback.map((f) => `<div class="rounded-xl bg-white border border-cream-border p-3 text-xs"><strong>${esc(f.topic)}</strong><p class="text-slate-600 mt-1">${esc(f.message)}</p></div>`).join('') : `<p class="text-xs text-slate-500">Belum ada saran.</p>`}
+                </div>
+            `;
+            $('reader-profile-modal').classList.remove('hidden');
+        }
+
+        function renderPenulis() {
+            const uniqueTotalReaders = getUniqueReaderKeys().length;
+            $('stat-episodes').textContent = state.episodes.length;
+            $('stat-readers').textContent = uniqueTotalReaders;
+            $('stat-feedback').textContent = state.feedback.length;
+            $('stat-accounts').textContent = state.accounts.length;
+
+            document.querySelectorAll('.stat-btn').forEach((btn) => {
+                const active = btn.dataset.stat === state.statTab;
+                btn.className = `stat-btn text-left rounded-3xl p-5 border-2 shadow-soft ${active ? 'border-tealcalm bg-tealcalm-soft/50' : 'border-cream-border bg-white'}`;
+            });
+
+            const box = $('penulis-detail');
+            if (state.statTab === 'readers') {
+                const epCounts = state.episodes.map((ep) => {
+                    const epLogs = state.readers.filter((r) => r.episodeId === ep.id || r.title === ep.title);
+                    const uniqueReaders = [...new Map(
+                        epLogs.map((r) => {
+                            const key = getReaderKey(r);
+                            const acc = findAccountByReader(key) || findAccountByReader(r.readerName);
+                            return [key, { key, name: acc?.name || r.readerName || 'Pembaca', email: acc?.email || r.readerEmail || '-' }];
+                        })
+                    ).values()];
+                    return { ep, uniqueReaders };
+                });
+                const activeEpId = state.selectedReaderEpId || epCounts[0]?.ep.id || '';
+                const activeGroup = epCounts.find((g) => g.ep.id === activeEpId);
+
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <h3 class="font-display font-extrabold text-lg">Total Pembaca (${uniqueTotalReaders} Akun) • Per Episode</h3>
+                        <span class="text-xs text-slate-500">1 akun dihitung 1 kali per episode</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                        ${epCounts.map(({ ep, uniqueReaders }) => `
+                            <button type="button" data-reader-ep="${esc(ep.id)}" class="text-left rounded-2xl border p-3.5 transition ${ep.id === activeEpId ? 'border-tealcalm bg-tealcalm-soft/60' : 'border-cream-border bg-cream-bg hover:border-tealcalm/50'}">
+                                <div class="text-[10px] font-extrabold text-tealcalm-deep uppercase">${esc(ep.badge)}</div>
+                                <div class="text-xs font-extrabold text-slate-900 truncate mt-0.5">${esc(ep.title)}</div>
+                                <div class="text-[11px] text-slate-600 mt-1.5">${uniqueReaders.length} pembaca (1x/akun)</div>
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="rounded-2xl bg-cream-bg border border-cream-border p-4 space-y-2.5 mt-3">
+                        <div class="text-xs font-extrabold text-slate-800">Pembaca — ${esc(activeGroup?.ep.title || 'Episode')}</div>
+                        ${activeGroup && activeGroup.uniqueReaders.length ? activeGroup.uniqueReaders.map((rd) => {
+                            const acc = findAccountByReader(rd.key) || { name: rd.name, email: rd.email, avatarPreset: 'av-1' };
+                            return `
+                                <button type="button" data-inspect-reader="${esc(rd.key || rd.name)}" class="w-full flex items-center justify-between gap-3 rounded-2xl bg-white border border-cream-border p-3 hover:border-tealcalm text-left">
+                                    <span class="flex items-center gap-3 min-w-0">
+                                        ${avatarHtml(acc, 'w-10 h-10')}
+                                        <span class="min-w-0">
+                                            <span class="block text-xs font-extrabold text-slate-900 truncate">${esc(acc.name)}</span>
+                                            <span class="block text-[11px] text-slate-500 truncate">${esc(acc.email || 'Akun pembaca')}</span>
+                                        </span>
+                                    </span>
+                                    <span class="text-xs font-extrabold text-tealcalm-deep shrink-0">Lihat Akun &rarr;</span>
+                                </button>
+                            `;
+                        }).join('') : `<p class="text-xs text-slate-500">Belum ada pembaca yang tercatat di episode ini.</p>`}
+                    </div>
+                `;
+                document.querySelectorAll('[data-reader-ep]').forEach((btn) => {
+                    btn.onclick = () => { state.selectedReaderEpId = btn.dataset.readerEp; renderPenulis(); };
+                });
+                document.querySelectorAll('[data-inspect-reader]').forEach((btn) => {
+                    btn.onclick = () => openReaderProfile(btn.dataset.inspectReader);
+                });
+                return;
+            }
+            if (state.statTab === 'feedback') {
+                box.innerHTML = `<h3 class="font-display font-extrabold text-lg">Saran &amp; Masukan (${state.feedback.length})</h3>` +
+                    (state.feedback.length ? state.feedback.map((f) => `<div class="rounded-2xl bg-cream-bg border border-cream-border p-3 text-xs"><strong>${esc(f.name)}</strong> • ${esc(f.topic)}<p class="text-slate-600 mt-1">${esc(f.message)}</p></div>`).join('') : `<p class="text-xs text-slate-500">Belum ada saran.</p>`);
+                return;
+            }
+            if (state.statTab === 'accounts') {
+                box.innerHTML = `<h3 class="font-display font-extrabold text-lg">Akun Terdaftar (${state.accounts.length})</h3>` +
+                    (state.accounts.length ? state.accounts.map((a) => `
+                        <button type="button" data-inspect-reader="${esc(a.email || a.name)}" class="w-full rounded-2xl bg-cream-bg border border-cream-border p-3 text-xs flex items-center justify-between gap-2 hover:border-tealcalm text-left">
+                            <span class="flex items-center gap-3 min-w-0">${avatarHtml(a, 'w-9 h-9')}<strong class="truncate">${esc(a.name)}</strong></span>
+                            <span class="text-slate-500 truncate">${esc(a.email)}</span>
+                        </button>
+                    `).join('') : `<p class="text-xs text-slate-500">Belum ada akun.</p>`);
+                document.querySelectorAll('[data-inspect-reader]').forEach((btn) => {
+                    btn.onclick = () => openReaderProfile(btn.dataset.inspectReader);
+                });
+                return;
+            }
+
+            renderPenulisEpisodesDetail(box);
+        }
+
+        function bindEditButtons() {
+            document.querySelectorAll('[data-edit-ep]').forEach((b) => { b.onclick = () => openEpEditor(b.dataset.editEp); });
+            document.querySelectorAll('[data-edit-char]').forEach((b) => { b.onclick = () => openCharEditor(b.dataset.editChar); });
+        }
+
+        function renderEpPicker() {
+            $('ep-picker').innerHTML = `<option value="__new__">+ Episode Baru</option>` +
+                state.episodes.map((ep) => `<option value="${esc(ep.id)}">${esc(ep.badge)} — ${esc(ep.title)}</option>`).join('');
+            $('ep-picker').value = $('ep-id').value || '__new__';
+        }
+
+        function openEpEditor(id) {
+            const ep = state.episodes.find((e) => e.id === id);
+            $('ep-id').value = ep ? ep.id : '';
+            $('ep-badge').value = ep ? ep.badge : `EPISODE ${state.episodes.length + 1}`;
+            $('ep-status').value = ep ? (ep.status || 'Tayang') : 'Tayang';
+            $('ep-release-date').value = ep ? (ep.releaseDate || '') : '';
+            $('ep-genre').value = ep ? ep.genre : 'Psikologis';
+            $('ep-collection').value = ep ? (ep.collection || '') : 'Isi Pikiran';
+            $('ep-title').value = ep ? ep.title : '';
+            $('ep-icon').value = ep ? (ep.icon || 'fa-book-open') : 'fa-book-open';
+            state.epCoverUpload = (ep && ep.coverUrl && ep.coverUrl.startsWith('data:')) ? ep.coverUrl : '';
+            $('ep-cover-url').value = state.epCoverUpload ? '' : (ep?.coverUrl || '');
+            $('ep-synopsis').value = ep ? ep.synopsis : '';
+            $('ep-quote').value = ep ? (ep.quote || '') : '';
+            $('ep-content').value = ep ? (ep.content || '') : '';
+            $('ep-delete-btn').classList.toggle('hidden', !ep);
+            $('ep-date-wrap').classList.toggle('hidden', $('ep-status').value !== 'Segera Tayang');
+            updateEpCoverPreview();
+            goPage('editor-episode');
+            renderEpPicker();
+            $('ep-picker').value = ep ? ep.id : '__new__';
+        }
+
+        function updateEpCoverPreview() {
+            const u = safeImgSrc(state.epCoverUpload || $('ep-cover-url').value.trim());
+            $('ep-cover-preview').innerHTML = u ? `<img src="${esc(u)}" alt="" class="w-full h-full object-cover">` : `<i class="fa-solid ${esc($('ep-icon').value)}"></i>`;
+        }
+
+        function renderCharPicker() {
+            $('char-picker').innerHTML = `<option value="__new__">+ Karakter Baru</option>` +
+                state.characters.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.episode || 'Umum')})</option>`).join('');
+            $('char-picker').value = $('char-id').value || '__new__';
+        }
+
+        function openCharEditor(id) {
+            const c = state.characters.find((x) => x.id === id);
+            $('char-id').value = c ? c.id : '';
+            $('char-name').value = c ? c.name : '';
+            $('char-episode').value = c ? (c.episode || '') : '';
+            $('char-role').value = c ? c.role : '';
+            $('char-icon').value = c ? (c.icon || 'fa-user') : 'fa-user';
+            $('char-desc').value = c ? c.desc : '';
+            state.charPhotoUpload = (c && c.photoUrl && c.photoUrl.startsWith('data:')) ? c.photoUrl : '';
+            $('char-photo-url').value = state.charPhotoUpload ? '' : (c?.photoUrl || '');
+            $('char-credit-name').value = c ? (c.creditName || '') : '';
+            $('char-credit-url').value = c ? (c.creditUrl || '') : '';
+            $('char-delete-btn').classList.toggle('hidden', !c);
+            updateCharPhotoPreview();
+            goPage('editor-karakter');
+            renderCharPicker();
+            $('char-picker').value = c ? c.id : '__new__';
+        }
+
+        function updateCharPhotoPreview() {
+            const u = safeImgSrc(state.charPhotoUpload || $('char-photo-url').value.trim());
+            $('char-photo-preview').innerHTML = u ? `<img src="${esc(u)}" alt="" class="w-full h-full object-cover">` : `<i class="fa-solid ${esc($('char-icon').value)}"></i>`;
+        }
+
+        function formatStoryHtml(rawContent) {
+            const cleaned = String(rawContent || '')
+                .replace(/\r\n/g, '\n')
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+            if (!cleaned) return '<p>Naskah belum tersedia.</p>';
+
+            const blocks = cleaned.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+            const parts = [];
+
+            blocks.forEach((block, idx) => {
+                const lines = block.split('\n').map((l) => l.trim()).filter(Boolean);
+                const joined = lines.join(' ');
+                const isShortHeading = lines.length === 1 && joined.length <= 60 && !/[.!?]$/.test(joined);
+                const isPartTitle = /^BAGIAN\s+\d+/i.test(joined) || (idx === 0 && joined.length <= 70);
+
+                if (isPartTitle) {
+                    parts.push(`<div class="story-subhead">${esc(joined)}</div>`);
+                    return;
+                }
+                if (isShortHeading && idx <= 2) {
+                    parts.push(`<div class="story-subtitle">${esc(joined)}</div>`);
+                    return;
+                }
+                if (lines.length > 1 && lines.every((l) => l.length < 95)) {
+                    const sentences = joined.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [joined];
+                    let buf = [];
+                    sentences.forEach((s) => {
+                        buf.push(s.trim());
+                        if (buf.length >= 3) {
+                            parts.push(`<p>${esc(buf.join(' '))}</p>`);
+                            buf = [];
+                        }
+                    });
+                    if (buf.length) parts.push(`<p>${esc(buf.join(' '))}</p>`);
+                    return;
+                }
+                parts.push(`<p>${esc(joined)}</p>`);
+            });
+
+            return parts.join('');
+        }
+
+        function renderPreviewReviews(epId) {
+            const list = state.reviews[epId] || [];
+            const avgEl = $('preview-rating-avg');
+            if (!list.length) {
+                avgEl.textContent = 'Belum ada rating';
+                $('preview-reviews-list').innerHTML = `<p class="text-[11px] text-slate-400">Jadilah yang pertama memberi ulasan.</p>`;
+                return;
+            }
+            const avg = (list.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / list.length).toFixed(1);
+            avgEl.innerHTML = `<i class="fa-solid fa-star"></i> ${avg} (${list.length} ulasan)`;
+            $('preview-reviews-list').innerHTML = list.map((r) => `
+                <div class="rounded-xl bg-cream-bg border border-cream-border p-2.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <strong class="text-slate-800">${esc(r.name)}</strong>
+                        <span class="text-amber-500 text-[11px]">${'★'.repeat(r.rating || 0)}</span>
+                    </div>
+                    ${r.text ? `<p class="text-slate-600 mt-1">${esc(r.text)}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function updatePreviewStars(val) {
+            state.previewRating = val;
+            document.querySelectorAll('#preview-stars .star-btn').forEach((btn) => {
+                const s = Number(btn.dataset.star);
+                btn.className = `star-btn hover:scale-110 transition ${s <= val ? 'text-amber-400' : 'text-slate-300'}`;
+            });
+        }
+
+        function openPreview(id) {
+            const ep = state.episodes.find((e) => e.id === id);
+            if (!ep) return;
+            state.previewEpId = id;
+            const cover = safeImgSrc(ep.coverUrl);
+            $('preview-cover-wrap').classList.toggle('hidden', !cover);
+            if (cover) $('preview-cover-img').src = cover;
+            $('preview-badge').textContent = ep.badge;
+            $('preview-title').textContent = ep.title;
+            $('preview-meta').textContent = ep.genre;
+            $('preview-quote').textContent = `"${ep.quote || ep.synopsis}"`;
+            $('preview-synopsis').textContent = ep.synopsis;
+            $('preview-review-text').value = '';
+            updatePreviewStars(5);
+            renderPreviewReviews(id);
+            $('preview-modal').classList.remove('hidden');
+        }
+
+        function applyReaderTheme() {
+            const modal = $('reader-modal');
+            modal.classList.remove('reader-white', 'reader-cream', 'reader-brown', 'reader-night');
+            modal.classList.add(state.theme);
+            const palette = {
+                'reader-white': ['#ffffff', '#1e293b'],
+                'reader-cream': ['#fcfaf5', '#362c24'],
+                'reader-brown': ['#4a3525', '#f5ebe0'],
+                'reader-night': ['#162229', '#e4eef2'],
+            };
+            const [bg, fg] = palette[state.theme] || palette['reader-cream'];
+            modal.style.backgroundColor = bg;
+            modal.style.color = fg;
+        }
+
+        function closeReader() {
+            const modal = $('reader-modal');
+            modal.classList.remove('is-open');
+            modal.classList.add('is-closed');
+            document.body.classList.remove('reader-open');
+        }
+
+        function openReader(id) {
+            const ep = state.episodes.find((e) => e.id === id);
+            if (!ep) return;
+            if (ep.status !== 'Segera Tayang' && !state.user) {
+                toast('Silakan Log in / Sign up dulu.');
+                openAuth('signup');
+                return;
+            }
+            if (ep.status !== 'Segera Tayang') {
+                const readerKey = String(state.user?.email || state.user?.name || 'tamu').trim().toLowerCase();
+                const alreadyRead = state.readers.some((r) =>
+                    (r.episodeId === ep.id || r.title === ep.title) &&
+                    getReaderKey(r) === readerKey
+                );
+                if (!alreadyRead) {
+                    state.readers.unshift({
+                        episodeId: ep.id,
+                        readerName: state.user?.name || 'Tamu',
+                        readerEmail: state.user?.email || '',
+                        badge: ep.badge,
+                        title: ep.title,
+                        readAt: new Date().toISOString()
+                    });
+                    writeJson(STORE.readers, state.readers.slice(0, 500));
+                }
+            }
+            const cover = safeImgSrc(ep.coverUrl);
+            $('reader-cover-wrap').classList.toggle('hidden', !cover);
+            if (cover) $('reader-cover-img').src = cover;
+            $('reader-title').textContent = ep.title;
+            $('reader-badge').textContent = ep.badge;
+            $('reader-heading').textContent = ep.title;
+            $('reader-meta').textContent = ep.genre;
+            $('reader-body').style.fontSize = `${state.fontPx}px`;
+            $('reader-body').innerHTML = ep.status === 'Segera Tayang'
+                ? `<div class="rounded-3xl bg-amber-50 border border-amber-200 p-6 text-center font-sans text-slate-900"><p class="font-extrabold text-amber-800">Jadwal Tayang: ${esc(ep.releaseDate || 'Segera')}</p><p class="text-sm mt-2">${esc(ep.synopsis)}</p></div>`
+                : formatStoryHtml(ep.content);
+
+            applyReaderTheme();
+            const modal = $('reader-modal');
+            modal.classList.remove('is-closed');
+            modal.classList.add('is-open');
+            modal.scrollTop = 0;
+            document.body.classList.add('reader-open');
+        }
+
+        function openAuth(mode) {
+            state.authMode = mode;
+            $('auth-heading').textContent = mode === 'signup' ? 'Sign up' : 'Log in';
+            $('auth-submit').textContent = mode === 'signup' ? 'Sign up' : 'Log in';
+            $('auth-name-wrap').classList.toggle('hidden', mode !== 'signup');
+            $('auth-modal').classList.remove('hidden');
+        }
+
+        function renderAccountPresets() {
+            $('acc-preset-grid').innerHTML = DEFAULT_AVATARS.map((av) => `
+                <button type="button" data-av="${av.id}" class="av-choice flex flex-col items-center gap-1 p-2 rounded-2xl border ${state.tempAvatarPreset === av.id && !state.tempAvatarUrl ? 'border-tealcalm bg-tealcalm-soft/60' : 'border-cream-border bg-white'}">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:${av.bg};color:${av.fg}"><i class="fa-solid ${av.icon}"></i></span>
+                    <span class="text-[10px] font-bold text-slate-600 truncate w-full text-center">${av.label.split(' ')[0]}</span>
+                </button>
+            `).join('');
+            document.querySelectorAll('.av-choice').forEach((btn) => {
+                btn.onclick = () => {
+                    state.tempAvatarUrl = '';
+                    state.tempAvatarPreset = btn.dataset.av;
+                    $('acc-avatar-preview').innerHTML = avatarHtml({ avatarPreset: state.tempAvatarPreset }, 'w-full h-full text-2xl');
+                    renderAccountPresets();
+                };
+            });
+        }
+
+        // Bersihkan log lama yang dobel (1 akun = 1 catatan per episode)
+        (function dedupeOldReaders() {
+            const seen = new Set();
+            state.readers = (state.readers || []).filter((r) => {
+                const epKey = String(r.episodeId || r.title || '').trim().toLowerCase();
+                const rk = getReaderKey(r);
+                const key = `${epKey}__${rk}`;
+                if (!rk || seen.has(key)) return false;
+                seen.add(key);
+                return true;
+            });
+            writeJson(STORE.readers, state.readers);
+        })();
+
+        // Event bindings
+        document.querySelectorAll('.nav-btn[data-page]').forEach((b) => { b.onclick = () => goPage(b.dataset.page); });
+        document.querySelectorAll('.genre-btn').forEach((b) => {
+            b.onclick = () => {
+                state.genre = b.dataset.genre;
+                document.querySelectorAll('.genre-btn').forEach((x) => { x.className = `genre-btn px-4 py-1.5 rounded-full text-xs font-bold ${x.dataset.genre === state.genre ? 'bg-tealcalm text-white' : 'bg-cream-pill text-slate-700'}`; });
+                renderEpisodes();
+            };
+        });
+        $('episode-search').oninput = (e) => { state.search = e.target.value.trim().toLowerCase(); renderEpisodes(); };
+
+        $('cat-logo-btn').onclick = () => {
+            state.catClicks += 1;
+            clearTimeout(state.catTimer);
+            if (state.catClicks >= 3) { state.catClicks = 0; $('pin-modal').classList.remove('hidden'); return; }
+            state.catTimer = setTimeout(() => { if (state.catClicks === 1) goPage('beranda'); state.catClicks = 0; }, 450);
+        };
+        $('pin-close').onclick = () => $('pin-modal').classList.add('hidden');
+        $('pin-form').onsubmit = (e) => {
+            e.preventDefault();
+            if ($('pin-input').value.trim() === PIN) {
+                state.adminUnlocked = true;
+                $('pin-error').classList.add('hidden');
+                $('pin-modal').classList.add('hidden');
+                $('pin-input').value = '';
+                goPage('penulis');
+                toast('Masuk Beranda Penulis');
+            } else {
+                $('pin-error').classList.remove('hidden');
+            }
+        };
+        $('btn-exit-penulis').onclick = () => { state.adminUnlocked = false; goPage('beranda'); };
+
+        document.querySelectorAll('.stat-btn').forEach((b) => { b.onclick = () => { state.statTab = b.dataset.stat; renderPenulis(); }; });
+        $('btn-new-episode').onclick = () => openEpEditor('');
+        $('btn-new-character').onclick = () => openCharEditor('');
+
+        $('ep-picker').onchange = (e) => openEpEditor(e.target.value === '__new__' ? '' : e.target.value);
+        $('ep-status').onchange = () => $('ep-date-wrap').classList.toggle('hidden', $('ep-status').value !== 'Segera Tayang');
+        $('ep-icon').onchange = updateEpCoverPreview;
+        $('ep-cover-url').oninput = updateEpCoverPreview;
+        $('ep-cover-clear').onclick = () => { state.epCoverUpload = ''; $('ep-cover-url').value = ''; updateEpCoverPreview(); };
+        $('ep-cover-file').onchange = (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = (ev) => { state.epCoverUpload = ev.target.result; $('ep-cover-url').value = ''; updateEpCoverPreview(); };
+            r.readAsDataURL(f);
+        };
+        $('ep-pdf-file').onchange = async (e) => {
+            const f = e.target.files?.[0];
+            if (!f || typeof pdfjsLib === 'undefined') return;
+            const pdf = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+            const pages = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const page = await pdf.getPage(i);
+                const tc = await page.getTextContent();
+                pages.push(tc.items.map((x) => x.str).join(' ').trim());
+            }
+            $('ep-content').value = pages.join('\n\n');
+            toast('PDF disalin ke naskah');
+        };
+        $('ep-form').onsubmit = (e) => {
+            e.preventDefault();
+            const id = $('ep-id').value.trim();
+            const payload = {
+                badge: $('ep-badge').value.trim(),
+                status: $('ep-status').value,
+                releaseDate: $('ep-release-date').value.trim(),
+                genre: $('ep-genre').value,
+                collection: $('ep-collection').value.trim() || 'Umum',
+                title: $('ep-title').value.trim(),
+                icon: $('ep-icon').value,
+                coverUrl: state.epCoverUpload || $('ep-cover-url').value.trim(),
+                synopsis: $('ep-synopsis').value.trim(),
+                quote: $('ep-quote').value.trim(),
+                content: $('ep-content').value.trim()
+            };
+            if (id) {
+                const i = state.episodes.findIndex((x) => x.id === id);
+                if (i !== -1) state.episodes[i] = { ...state.episodes[i], ...payload };
+            } else {
+                state.episodes.push({ id: 'ep-' + Date.now(), ...payload });
+            }
+            writeJson(STORE.episodes, state.episodes);
+            renderHero();
+            renderHome();
+            renderEpisodes();
+            toast('Episode tersimpan');
+            goPage('penulis');
+        };
+        $('ep-delete-btn').onclick = () => {
+            const id = $('ep-id').value.trim();
+            if (!id) return;
+            state.episodes = state.episodes.filter((x) => x.id !== id);
+            writeJson(STORE.episodes, state.episodes);
+            renderHero();
+            renderHome();
+            renderEpisodes();
+            toast('Episode dihapus');
+            goPage('penulis');
+        };
+
+        $('char-picker').onchange = (e) => openCharEditor(e.target.value === '__new__' ? '' : e.target.value);
+        $('char-icon').onchange = updateCharPhotoPreview;
+        $('char-photo-url').oninput = updateCharPhotoPreview;
+        $('char-photo-clear').onclick = () => { state.charPhotoUpload = ''; $('char-photo-url').value = ''; updateCharPhotoPreview(); };
+        $('char-photo-file').onchange = (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = (ev) => { state.charPhotoUpload = ev.target.result; $('char-photo-url').value = ''; updateCharPhotoPreview(); };
+            r.readAsDataURL(f);
+        };
+        $('char-form').onsubmit = (e) => {
+            e.preventDefault();
+            const id = $('char-id').value.trim();
+            const payload = {
+                name: $('char-name').value.trim(),
+                episode: $('char-episode').value.trim() || 'Umum',
+                role: $('char-role').value.trim(),
+                icon: $('char-icon').value,
+                desc: $('char-desc').value.trim(),
+                photoUrl: state.charPhotoUpload || $('char-photo-url').value.trim(),
+                creditName: $('char-credit-name').value.trim(),
+                creditUrl: $('char-credit-url').value.trim()
+            };
+            if (id) {
+                const i = state.characters.findIndex((x) => x.id === id);
+                if (i !== -1) state.characters[i] = { ...state.characters[i], ...payload };
+            } else {
+                state.characters.push({ id: 'char-' + Date.now(), ...payload });
+            }
+            writeJson(STORE.characters, state.characters);
+            renderHome();
+            renderCharacters();
+            toast('Karakter tersimpan');
+            goPage('penulis');
+        };
+        $('char-delete-btn').onclick = () => {
+            const id = $('char-id').value.trim();
+            if (!id) return;
+            state.characters = state.characters.filter((x) => x.id !== id);
+            writeJson(STORE.characters, state.characters);
+            renderHome();
+            renderCharacters();
+            toast('Karakter dihapus');
+            goPage('penulis');
+        };
+
+        document.querySelectorAll('[data-auth]').forEach((b) => { b.onclick = () => openAuth(b.dataset.auth); });
+        $('auth-close').onclick = () => $('auth-modal').classList.add('hidden');
+        $('auth-form').onsubmit = (e) => {
+            e.preventDefault();
+            const email = $('auth-email').value.trim().toLowerCase();
+            const existing = state.accounts.find((a) => a.email === email);
+            const name = $('auth-name').value.trim() || existing?.name || email.split('@')[0];
+            const userObj = {
+                name,
+                email,
+                avatarUrl: existing?.avatarUrl || '',
+                avatarPreset: existing?.avatarPreset || 'av-1'
+            };
+            state.user = userObj;
+            writeJson(STORE.user, state.user);
+            if (!existing) {
+                state.accounts.unshift(userObj);
+                writeJson(STORE.accounts, state.accounts);
+            }
+            renderAuth();
+            $('auth-modal').classList.add('hidden');
+            toast(`Masuk sebagai ${name}`);
+        };
+        $('logout-btn').onclick = () => { state.user = null; localStorage.removeItem(STORE.user); renderAuth(); };
+
+        $('open-account-btn').onclick = () => {
+            if (!state.user) return;
+            const acc = state.accounts.find((a) => a.email === state.user.email) || state.user;
+            state.tempAvatarUrl = acc.avatarUrl || '';
+            state.tempAvatarPreset = acc.avatarPreset || 'av-1';
+            $('acc-name').value = acc.name || '';
+            $('acc-avatar-preview').innerHTML = avatarHtml(acc, 'w-full h-full text-2xl');
+            renderAccountPresets();
+            $('account-modal').classList.remove('hidden');
+        };
+        $('account-close').onclick = () => $('account-modal').classList.add('hidden');
+        $('acc-avatar-file').onchange = (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+                state.tempAvatarUrl = ev.target.result;
+                $('acc-avatar-preview').innerHTML = avatarHtml({ avatarUrl: state.tempAvatarUrl }, 'w-full h-full object-cover');
+                renderAccountPresets();
+            };
+            r.readAsDataURL(f);
+        };
+        $('account-form').onsubmit = (e) => {
+            e.preventDefault();
+            if (!state.user) return;
+            const name = $('acc-name').value.trim() || state.user.name;
+            const updated = {
+                ...state.user,
+                name,
+                avatarUrl: state.tempAvatarUrl || '',
+                avatarPreset: state.tempAvatarPreset || 'av-1'
+            };
+            state.user = updated;
+            writeJson(STORE.user, state.user);
+            const idx = state.accounts.findIndex((a) => a.email === updated.email);
+            if (idx !== -1) state.accounts[idx] = { ...state.accounts[idx], ...updated };
+            else state.accounts.unshift(updated);
+            writeJson(STORE.accounts, state.accounts);
+            renderAuth();
+            $('account-modal').classList.add('hidden');
+            toast('Profil & avatar tersimpan');
+        };
+        $('reader-profile-close').onclick = () => $('reader-profile-modal').classList.add('hidden');
+
+        $('feedback-form').onsubmit = (e) => {
+            e.preventDefault();
+            state.feedback.unshift({
+                name: $('fb-name').value.trim(),
+                email: state.user?.email || '',
+                topic: $('fb-topic').value.trim() || 'Umum',
+                message: $('fb-msg').value.trim()
+            });
+            writeJson(STORE.feedback, state.feedback);
+            $('feedback-form').reset();
+            renderFeedback();
+            toast('Saran terkirim');
+        };
+
+        $('preview-close').onclick = () => $('preview-modal').classList.add('hidden');
+        $('preview-read-btn').onclick = () => {
+            $('preview-modal').classList.add('hidden');
+            openReader(state.previewEpId);
+        };
+        document.querySelectorAll('#preview-stars .star-btn').forEach((btn) => {
+            btn.onclick = () => updatePreviewStars(Number(btn.dataset.star));
+        });
+        $('preview-review-form').onsubmit = (e) => {
+            e.preventDefault();
+            const epId = state.previewEpId;
+            if (!epId) return;
+            const text = $('preview-review-text').value.trim();
+            const name = state.user?.name || 'Pembaca Anonim';
+            const email = state.user?.email || '';
+            if (!state.reviews[epId]) state.reviews[epId] = [];
+            state.reviews[epId].unshift({ name, email, rating: state.previewRating, text, createdAt: new Date().toISOString() });
+            writeJson(STORE.reviews, state.reviews);
+            $('preview-review-text').value = '';
+            renderPreviewReviews(epId);
+            toast('Ulasan tersimpan');
+        };
+
+        $('reader-close').onclick = closeReader;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if ($('reader-modal').classList.contains('is-open')) closeReader();
+                else if (!$('reader-profile-modal').classList.contains('hidden')) $('reader-profile-modal').classList.add('hidden');
+                else if (!$('account-modal').classList.contains('hidden')) $('account-modal').classList.add('hidden');
+                else $('preview-modal').classList.add('hidden');
+            }
+        });
+        document.querySelectorAll('.font-btn').forEach((b) => {
+            b.onclick = () => {
+                state.fontPx = Math.min(24, Math.max(14, state.fontPx + Number(b.dataset.font)));
+                localStorage.setItem(STORE.font, String(state.fontPx));
+                $('reader-body').style.fontSize = `${state.fontPx}px`;
+            };
+        });
+        document.querySelectorAll('.theme-btn').forEach((b) => {
+            b.onclick = () => {
+                state.theme = b.dataset.theme;
+                localStorage.setItem(STORE.theme, state.theme);
+                applyReaderTheme();
+            };
+        });
+
+        $('hero-prev').onclick = () => { state.slide = (state.slide - 1 + SLIDES.length) % SLIDES.length; renderHero(); };
+        $('hero-next').onclick = () => { state.slide = (state.slide + 1) % SLIDES.length; renderHero(); };
+
+        renderAuth();
+        renderHero();
+        renderHome();
+        renderEpisodes();
+        renderCharacters();
+        renderFeedback();
+    </script>
+</body>
+</html>
